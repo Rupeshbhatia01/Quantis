@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quantis-postgres
+    environment:
+      POSTGRES_USER: quantis
+      POSTGRES_PASSWORD: quantis_dev_password
+      POSTGRES_DB: quantis
+    ports:
+      - "5432:5432"
+    volumes:
+      - quantis_pgdata:/var/lib/postgresql/data
+
+volumes:
+  quantis_pgdata:

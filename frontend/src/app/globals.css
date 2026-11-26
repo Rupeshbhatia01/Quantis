@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root {
+  --quantis-navy: #0a1128;
+  --quantis-slate: #0f172a;
+  --quantis-surface: #111827;
+  --quantis-accent: #06b6d4;
+  --quantis-emerald: #10b981;
+}
+
+body {
+  background-color: #070d1b;
+  color: #f8fafc;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
