@@ -49,7 +49,7 @@ cd backend
 ## 7-Day Build Roadmap
 
 - [x] **Day 1**: Project structure, Quantis branding, FastAPI + SQLite + JWT auth, Next.js App Shell
-- [ ] **Day 2**: Portfolio, Holdings, Transactions & Watchlist CRUD + valuation math
+- [x] **Day 2**: Portfolio, Holdings, Transactions & Watchlist CRUD + valuation math
 - [ ] **Day 3**: Market Explorer & Portfolio Analytics charts
 - [ ] **Day 4**: Safe CSV Data Analyst & Exportable Reports
 - [ ] **Day 5**: Quantis AI (LangGraph agent, state, tool routing, conversation persistence)
