@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.db.session import Base, engine
+from app.models import portfolio as _portfolio_models  # noqa: F401
 from app.models import user as _user_models  # noqa: F401
+from app.models import watchlist as _watchlist_models  # noqa: F401
 
 
 @asynccontextmanager

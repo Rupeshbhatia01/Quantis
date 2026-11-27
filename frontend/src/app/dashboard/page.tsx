@@ -5,11 +5,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Briefcase, Globe, LineChart, Sparkles, Table2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { api, getStoredToken, UserProfile } from "@/lib/api";
+import { api, getStoredToken, PortfolioSummary, UserProfile } from "@/lib/api";
+
+function formatMoney(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
 
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [portfolios, setPortfolios] = useState<PortfolioSummary[]>([]);
+  const [watchlistCount, setWatchlistCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,9 +30,12 @@ export default function DashboardPage() {
       return;
     }
 
-    api
-      .me()
-      .then((profile) => setUser(profile))
+    Promise.all([api.me(), api.listPortfolios(), api.listWatchlist()])
+      .then(([profile, portfolioList, watchlist]) => {
+        setUser(profile);
+        setPortfolios(portfolioList);
+        setWatchlistCount(watchlist.length);
+      })
       .catch(() => router.replace("/login"))
       .finally(() => setLoading(false));
   }, [router]);
@@ -34,6 +48,9 @@ export default function DashboardPage() {
     );
   }
 
+  const totalValue = portfolios.reduce((sum, p) => sum + p.portfolio_value, 0);
+  const totalUnrealized = portfolios.reduce((sum, p) => sum + p.unrealized_pnl, 0);
+
   return (
     <AppShell userName={user?.full_name} userEmail={user?.email}>
       <div className="max-w-6xl mx-auto space-y-8">
@@ -42,17 +59,32 @@ export default function DashboardPage() {
             Welcome, {user?.full_name || "Investor"}
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Quantis Day 1 Foundation is active. Portfolio, Market, Analytics, Data Analyst, and
-            Quantis AI modules will be connected across Days 2–6.
+            Your Quantis financial intelligence command center.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Portfolio Value", value: "$0.00", sub: "Add holdings in Day 2" },
-            { label: "Unrealized P&L", value: "$0.00", sub: "Calculated from cost basis" },
-            { label: "Watchlist Symbols", value: "0", sub: "Track equities & ETFs" },
-            { label: "Quantis AI", value: "Ready", sub: "LangGraph integration Day 5" },
+            {
+              label: "Total Portfolio Value",
+              value: formatMoney(totalValue),
+              sub: `${portfolios.length} portfolio(s)`,
+            },
+            {
+              label: "Unrealized P&L",
+              value: formatMoney(totalUnrealized),
+              sub: "Across all holdings",
+            },
+            {
+              label: "Watchlist Symbols",
+              value: String(watchlistCount),
+              sub: "Tracked equities & ETFs",
+            },
+            {
+              label: "Quantis AI",
+              value: "Ready",
+              sub: "LangGraph integration Day 5",
+            },
           ].map((stat) => (
             <div
               key={stat.label}
